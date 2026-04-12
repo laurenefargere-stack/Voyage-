@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Mes Voyages</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12100E;--ink2:#2E2820;--sand:#F4EEE0;--sand2:#E8DEC8;--sand3:#D8CEB4;
+  --spice:#B84A18;--spice2:#E07040;--ocean:#186478;--ocean2:#2A9BAE;
+  --leaf:#2A5C38;--gold:#9A7010;--muted:#7A7060;--card:#FDFAF3;
+  --r:14px;--accent:#B84A18;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--ink);overflow-x:hidden}
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex;flex-direction:column}
+.home-hero{background:var(--ink);color:var(--sand);padding:3rem 1.4rem 2rem;position:relative;overflow:hidden;flex-shrink:0}
+.home-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23B84A18' fill-opacity='0.06'%3E%3Cpath d='M40 0l5 15h15l-12 9 5 15-13-9-13 9 5-15-12-9h15z'/%3E%3C/g%3E%3C/svg%3E")}
+.home-logo{font-family:'Cormorant Garamond',serif;font-size:2.8rem;font-weight:600;position:relative;line-height:1}
+.home-logo span{color:var(--spice2)}
+.home-tagline{font-size:.78rem;color:#8A8070;letter-spacing:.1em;text-transform:uppercase;margin-top:.4rem;position:relative}
+.home-body{flex:1;padding:1.25rem;overflow-y:auto}
+.home-section-title{font-size:.7rem;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:.75rem}
+.trip-grid{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:1.5rem}
+.trip-card{background:var(--card);border-radius:var(--r);border:1px solid var(--sand2);padding:1rem;cursor:pointer;transition:all .18s;position:relative;overflow:hidden}
+.trip-card:hover{border-color:var(--spice2);transform:translateY(-2px)}
+.trip-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,#B84A18)}
+.trip-flag{font-size:1.8rem;margin-bottom:.4rem}
+.trip-name{font-family:'Cormorant Garamond',serif;font-size:1rem;font-weight:600;color:var(--ink);line-height:1.2}
+.trip-dates{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.trip-stops{font-size:.65rem;color:var(--muted);margin-top:.3rem}
+.trip-del{position:absolute;top:.5rem;right:.5rem;width:20px;height:20px;border-radius:50%;border:none;background:transparent;cursor:pointer;font-size:12px;color:var(--muted);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.trip-card:hover .trip-del{opacity:1}
+.trip-del:hover{background:rgba(220,50,50,.1);color:#E24B4A}
+.add-trip-card{background:transparent;border-radius:var(--r);border:1.5px dashed var(--sand3);padding:1rem;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;min-height:110px}
+.add-trip-card:hover{border-color:var(--spice2);background:rgba(184,74,24,.04)}
+.add-trip-icon{font-size:1.5rem;color:var(--muted)}
+.add-trip-label{font-size:.75rem;color:var(--muted);font-weight:500}
+.import-photo-btn{width:100%;padding:1rem;background:var(--ink);color:var(--sand);border:none;border-radius:var(--r);font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.75rem;transition:background .15s}
+.import-photo-btn:hover{background:var(--ink2)}
+.import-photo-btn .ico{font-size:1.2rem}
+.app-wrap{display:flex;flex-direction:column;flex:1;height:100%}
+.trip-hero{background:var(--ink);color:var(--sand);padding:1.5rem 1.2rem 1.2rem;position:relative;overflow:hidden;flex-shrink:0}
+.trip-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 50%,rgba(184,74,24,.15) 0%,transparent 55%),radial-gradient(circle at 85% 10%,rgba(24,100,120,.12) 0%,transparent 50%)}
+.back-btn{display:flex;align-items:center;gap:.4rem;font-size:.75rem;color:#8A8070;cursor:pointer;margin-bottom:.8rem;position:relative;width:fit-content}
+.back-btn:hover{color:var(--sand)}
+.trip-hero-flag{font-size:1.8rem;position:relative;margin-bottom:.3rem}
+.trip-hero-title{font-family:'Cormorant Garamond',serif;font-size:1.9rem;font-weight:600;line-height:1.1;position:relative}
+.trip-hero-title span{color:var(--spice2)}
+.trip-hero-sub{font-size:.72rem;color:#9A9080;margin-top:.3rem;position:relative;letter-spacing:.06em;text-transform:uppercase}
+.hero-stats{display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap;position:relative}
+.hstat{background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.1);border-radius:8px;padding:.4rem .75rem;font-size:.68rem;color:#AFA090}
+.hstat strong{display:block;font-size:.95rem;color:var(--sand);font-weight:500}
+.hero-flights{margin-top:.8rem;position:relative;background:rgba(184,74,24,.12);border:0.5px solid rgba(184,74,24,.25);border-radius:8px;padding:.55rem .85rem;font-size:.72rem;color:#C8A888;display:flex;gap:.6rem;flex-wrap:wrap}
+.hero-flights b{color:var(--spice2)}
+.nav-tabs{display:flex;background:var(--ink2);overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:100;flex-shrink:0}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{flex-shrink:0;padding:.72rem .95rem;font-size:.68rem;font-weight:500;color:#6A5F52;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase}
+.nav-tab.active{color:var(--spice2);border-bottom-color:var(--spice)}
+.sections{flex:1;overflow-y:auto;padding-bottom:4.5rem}
+.section{display:none;padding:1.1rem}
+.section.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.section.active>*{animation:fadeUp .22s ease both}
+.section.active>*:nth-child(2){animation-delay:.04s}
+.section.active>*:nth-child(3){animation-delay:.08s}
+.map-wrap{background:var(--card);border-radius:var(--r);overflow:hidden;border:1px solid var(--sand2);margin-bottom:1rem}
+.map-svg-wrap{width:100%;padding-bottom:155%;position:relative}
+.map-svg-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.map-legend{display:flex;flex-wrap:wrap;gap:.35rem;padding:.65rem;border-top:0.5px solid var(--sand2)}
+.leg-item{display:flex;align-items:center;gap:4px;font-size:.67rem;color:var(--muted)}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.add-panel{background:var(--card);border:1px solid var(--sand2);border-radius:var(--r);padding:.95rem;margin-bottom:1rem}
+.add-panel-title{font-size:.82rem;font-weight:500;margin-bottom:.65rem;color:var(--ink2);display:flex;align-items:center;gap:.4rem}
+.coord-hint{font-size:.68rem;color:var(--muted);margin-bottom:.55rem}
+.coord-hint a{color:var(--ocean)}
+.form-row{display:flex;gap:.45rem;margin-bottom:.45rem;flex-wrap:wrap}
+.fi{flex:1;min-width:100px;padding:.5rem .68rem;border-radius:8px;border:1px solid var(--sand2);background:var(--sand);font-size:.78rem;color:var(--ink);font-family:'DM Sans',sans-serif;outline:none}
+.fi:focus{border-color:var(--spice2)}
+.fsel{padding:.5rem .68rem;border-radius:8px;border:1px solid var(--sand2);background:var(--sand);font-size:.78rem;color:var(--ink);font-family:'DM Sans',sans-serif;outline:none}
+.add-btn{padding:.5rem 1rem;border-radius:8px;border:none;background:var(--spice);color:white;font-size:.78rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.add-btn:active{opacity:.85}
+.route-card{background:var(--card);border-radius:var(--r);border:1px solid var(--sand2);overflow:hidden;margin-bottom:.75rem}
+.route-item{display:flex;align-items:center;gap:.55rem;padding:.75rem .85rem;border-bottom:0.5px solid var(--sand2);cursor:pointer;transition:background .12s}
+.route-item:last-child{border-bottom:none}
+.route-item:hover{background:var(--sand2)}
+.rnum{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:500;flex-shrink:0;color:white}
+.rinfo{flex:1}
+.rname{font-size:.85rem;font-weight:500}
+.rdates{font-size:.68rem;color:var(--muted);margin-top:1px}
+.rnights{font-size:.67rem;color:var(--muted);background:var(--sand);padding:1px 7px;border-radius:20px;flex-shrink:0}
+.rdel{width:21px;height:21px;border-radius:50%;border:none;background:transparent;cursor:pointer;color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;opacity:.4}
+.rdel:hover{opacity:1;background:rgba(220,50,50,.1);color:#E24B4A}
+.transit-strip{display:flex;align-items:center;gap:.35rem;padding:.35rem .85rem .35rem 2.9rem;background:var(--sand);border-bottom:0.5px solid var(--sand2);font-size:.68rem;color:var(--muted)}
+.opt-badge{font-size:.58rem;background:#FFF3CD;color:#856404;padding:1px 5px;border-radius:7px;margin-left:4px;border:0.5px solid #FFE082}
+.day-card{background:var(--card);border-radius:var(--r);border:1px solid var(--sand2);margin-bottom:.8rem;overflow:hidden}
+.day-head{display:flex;align-items:center;gap:.6rem;padding:.8rem .88rem;cursor:pointer;user-select:none}
+.day-dot{width:29px;height:29px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:500;flex-shrink:0;color:white}
+.day-info{flex:1}
+.day-name{font-size:.88rem;font-weight:500}
+.day-meta{font-size:.68rem;color:var(--muted);margin-top:1px}
+.day-toggle{font-size:.7rem;color:var(--muted);flex-shrink:0}
+.day-body{border-top:0.5px solid var(--sand2);padding:.55rem .88rem}
+.day-body.hidden{display:none}
+.tl-item{display:flex;gap:.6rem;padding:.5rem 0;border-bottom:0.5px solid var(--sand2);align-items:flex-start}
+.tl-item:last-child{border-bottom:none}
+.tl-ico{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0;margin-top:1px}
+.tl-c{flex:1}
+.tl-name{font-size:.8rem;color:var(--ink);line-height:1.3}
+.tl-note{font-size:.68rem;color:var(--muted);margin-top:1px}
+.tl-link{display:inline-flex;align-items:center;gap:3px;font-size:.65rem;color:var(--ocean);background:rgba(24,100,120,.08);padding:2px 7px;border-radius:20px;text-decoration:none;margin-top:3px;border:0.5px solid rgba(24,100,120,.2);margin-right:3px}
+.day-transit{display:flex;align-items:center;gap:.35rem;padding:.4rem .88rem;background:var(--sand);border-top:0.5px solid var(--sand2);font-size:.68rem;color:var(--muted)}
+.day-add-row{padding:.42rem .88rem .62rem;display:flex;gap:.32rem;flex-wrap:wrap;border-top:0.5px solid var(--sand2)}
+.tpill{display:flex;align-items:center;gap:2px;padding:3px 7px;border-radius:20px;border:0.5px solid var(--sand2);background:transparent;font-size:.67rem;cursor:pointer;color:var(--muted);transition:all .1s}
+.tpill:hover{background:var(--sand2);color:var(--ink)}
+.sug-filters{display:flex;gap:.38rem;overflow-x:auto;scrollbar-width:none;margin-bottom:.9rem;padding-bottom:1px}
+.sug-filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;padding:.36rem .78rem;border-radius:20px;border:1px solid var(--sand2);background:var(--card);font-size:.72rem;cursor:pointer;color:var(--ink2);white-space:nowrap;font-family:'DM Sans',sans-serif;transition:all .12s}
+.fbtn.active{background:var(--spice);border-color:var(--spice);color:white}
+.sug-loc{font-size:.65rem;font-weight:500;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:1rem 0 .42rem}
+.sug-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.sc{background:var(--card);border-radius:11px;border:1px solid var(--sand2);padding:.7rem;transition:all .12s}
+.sc:hover{border-color:var(--spice2);transform:translateY(-1px)}
+.sc-ico{font-size:1.1rem;margin-bottom:.25rem}
+.sc-name{font-size:.78rem;font-weight:500;line-height:1.2}
+.sc-desc{font-size:.67rem;color:var(--muted);margin-top:2px;line-height:1.35}
+.sc-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px}
+.sc-tag{font-size:.58rem;padding:1px 5px;border-radius:20px;background:var(--sand2);color:var(--ink2)}
+.sc-tag.off{background:rgba(42,92,56,.12);color:var(--leaf)}
+.sc-tag.vue{background:rgba(24,100,120,.1);color:var(--ocean)}
+.sc-tag.local{background:rgba(154,112,16,.12);color:var(--gold)}
+.resa-card{background:var(--card);border-radius:var(--r);border:1px solid var(--sand2);margin-bottom:.6rem;overflow:hidden}
+.resa-top{display:flex;align-items:center;gap:.55rem;padding:.75rem .88rem}
+.resa-ico{font-size:1.2rem}
+.resa-info{flex:1}
+.resa-name{font-size:.85rem;font-weight:500}
+.resa-loc{font-size:.68rem;color:var(--muted);margin-top:1px}
+.resa-type{font-size:.58rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.resa-links{padding:0 .88rem .75rem;display:flex;flex-wrap:wrap;gap:.38rem}
+.resa-btn{display:inline-flex;align-items:center;gap:3px;padding:.3rem .75rem;border-radius:20px;background:rgba(24,100,120,.08);border:0.5px solid rgba(24,100,120,.22);color:var(--ocean);text-decoration:none;font-size:.72rem;font-weight:500}
+.info-h{font-family:'Cormorant Garamond',serif;font-size:1.1rem;margin-bottom:.55rem}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-bottom:.9rem}
+.icard{background:var(--card);border-radius:10px;border:1px solid var(--sand2);padding:.6rem}
+.ic-ico{font-size:.95rem;margin-bottom:.2rem}
+.ic-lbl{font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.ic-val{font-size:.78rem;font-weight:500;margin-top:1px}
+.info-list{background:var(--card);border-radius:var(--r);border:1px solid var(--sand2);overflow:hidden;margin-bottom:.9rem}
+.irow{display:flex;align-items:flex-start;gap:.5rem;padding:.6rem .85rem;border-bottom:0.5px solid var(--sand2);font-size:.78rem;line-height:1.45}
+.irow:last-child{border-bottom:none}
+.irow-ico{font-size:.85rem;flex-shrink:0;margin-top:1px}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--ink);display:flex;border-top:1px solid rgba(255,255,255,.07);padding-bottom:env(safe-area-inset-bottom);z-index:200}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;padding:.48rem .18rem;cursor:pointer;color:#50483E;font-size:.55rem;font-weight:500;letter-spacing:.03em;text-transform:uppercase;gap:1px;transition:color .15s}
+.bni.active{color:var(--spice2)}
+.bni-ico{font-size:1.1rem}
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:flex-end;justify-content:center}
+.modal-ov.open{display:flex}
+.modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;padding:1.2rem 1.2rem calc(1.5rem + env(safe-area-inset-bottom));width:100%;max-width:500px}
+.modal h3{font-size:1.2rem;font-weight:500;margin-bottom:.85rem;font-family:'Cormorant Garamond',serif}
+.mlbl{font-size:.7rem;color:var(--muted);display:block;margin-bottom:.2rem;margin-top:.5rem}
+.modal input,.modal select,.modal textarea{width:100%;padding:.5rem .68rem;border-radius:8px;border:1px solid var(--sand2);background:var(--sand);font-size:.78rem;color:var(--ink);font-family:'DM Sans',sans-serif;outline:none}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--spice2)}
+.modal textarea{height:52px;resize:none}
+.mbtns{display:flex;gap:.45rem;margin-top:.85rem}
+.mbtns button{flex:1;padding:.56rem;border-radius:8px;font-size:.78rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-c{border:1px solid var(--sand2);background:transparent;color:var(--ink)}
+.btn-s{border:none;background:var(--spice);color:white}
+.new-trip-modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;padding:1.2rem 1.2rem calc(1.5rem + env(safe-area-inset-bottom));width:100%;max-width:500px}
+.new-trip-modal h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:1rem}
+.photo-modal{background:var(--card);border-radius:var(--r) var(--r) 0 0;padding:1.4rem 1.2rem calc(1.5rem + env(safe-area-inset-bottom));width:100%;max-width:500px}
+.photo-modal h3{font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:.5rem}
+.photo-modal p{font-size:.78rem;color:var(--muted);margin-bottom:1rem;line-height:1.5}
+.photo-drop{border:2px dashed var(--sand3);border-radius:var(--r);padding:1.5rem;text-align:center;cursor:pointer;transition:all .15s;margin-bottom:.9rem}
+.photo-drop:hover{border-color:var(--spice2);background:rgba(184,74,24,.03)}
+.photo-drop input{display:none}
+.photo-drop-ico{font-size:2.2rem;margin-bottom:.4rem}
+.photo-drop-txt{font-size:.8rem;color:var(--muted)}
+.photo-drop-sub{font-size:.7rem;color:var(--sand3);margin-top:.25rem}
+.photo-preview{width:100%;border-radius:10px;margin-bottom:.75rem;display:none;max-height:200px;object-fit:contain}
+.photo-result{background:var(--sand);border-radius:10px;padding:.75rem;font-size:.78rem;color:var(--ink);line-height:1.6;margin-bottom:.75rem;display:none;max-height:200px;overflow-y:auto;white-space:pre-wrap}
+.ai-loading{display:none;text-align:center;padding:1.2rem;color:var(--muted);font-size:.8rem}
+.ai-loading .spinner{width:28px;height:28px;border:2px solid var(--sand2);border-top-color:var(--spice);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .6rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ph{font-family:'Cormorant Garamond',serif;font-size:1.25rem;margin-bottom:.35rem}
+.psub{font-size:.76rem;color:var(--muted);margin-bottom:.85rem}
+.color-swatches{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.35rem}
+.cswatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color .12s}
+.cswatch.selected{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="screen active" id="screen-home">
+  <div class="home-hero">
+    <div class="home-logo">Mes <span>Voyages</span></div>
+    <div class="home-tagline">Vos itinéraires en poche</div>
+  </div>
+  <div class="home-body">
+    <button class="import-photo-btn" onclick="openPhotoModal()">
+      <span class="ico">📸</span>Importer un itinéraire depuis une photo
+    </button>
+    <div class="home-section-title">Mes voyages</div>
+    <div class="trip-grid" id="trip-grid"></div>
+    <div class="home-section-title" style="margin-top:.5rem">Nouvelle destination</div>
+    <div class="trip-grid">
+      <div class="add-trip-card" onclick="openNewTripModal()"><div class="add-trip-icon">✏️</div><div class="add-trip-label">Créer manuellement</div></div>
+      <div class="add-trip-card" onclick="openPhotoModal()"><div class="add-trip-icon">📸</div><div class="add-trip-label">Depuis une photo</div></div>
+    </div>
+  </div>
+</div>
+<div class="screen" id="screen-app">
+  <div class="app-wrap">
+    <div class="trip-hero" id="trip-hero">
+      <div class="back-btn" onclick="goHome()">← Tous mes voyages</div>
+      <div class="trip-hero-flag" id="hero-flag">🇱🇰</div>
+      <div class="trip-hero-title" id="hero-title">Sri <span>Lanka</span></div>
+      <div class="trip-hero-sub" id="hero-sub"></div>
+      <div class="hero-stats" id="hero-stats"></div>
+      <div class="hero-flights" id="hero-flights"></div>
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showTab('carte',this)">🗺 Carte</div>
+      <div class="nav-tab" onclick="showTab('itin',this)">📅 Itinéraire</div>
+      <div class="nav-tab" onclick="showTab('sug',this)">✨ Idées</div>
+      <div class="nav-tab" onclick="showTab('resa',this)">🔗 Résa</div>
+      <div class="nav-tab" onclick="showTab('infos',this)">ℹ️ Infos</div>
+    </div>
+    <div class="sections">
+      <div class="section active" id="section-carte">
+        <p class="ph">Itinéraire</p>
+        <div class="map-wrap">
+          <div class="map-svg-wrap"><svg id="map-svg" viewBox="0 0 220 340" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="340" fill="#C0DFF0"/>
+            <path d="M 49.9,24.6 L 69.3,27.5 L 92.6,32.0 L 115.8,44.5 L 131.3,54.1 L 146.8,74.0 L 162.3,94.0 L 177.9,111.0 L 194.9,138.3 L 197.2,162.6 L 195.7,182.5 L 189.5,206.9 L 180.2,229.0 L 170.1,247.5 L 144.5,269.6 L 123.6,285.9 L 105.7,300.6 L 88.7,310.2 L 69.3,312.5 L 53.8,311.7 L 38.3,305.1 L 26.6,290.3 L 25.1,271.1 L 28.2,249.0 L 34.4,225.4 L 36.7,199.5 L 34.4,175.2 L 35.9,151.5 L 42.1,130.9 L 46.0,111.0 L 48.3,91.0 L 51.4,71.8 Z" fill="#C8D8A4" stroke="#8AAA64" stroke-width="1.2"/>
+            <ellipse cx="113" cy="188" rx="26" ry="36" fill="#A8C07A" opacity="0.28"/>
+            <polyline id="route-line" points="" fill="none" stroke="#B84A18" stroke-width="1.8" stroke-dasharray="4,3" opacity="0.9"/>
+            <g id="map-stops"></g>
+            <text x="12" y="21" fill="#6A8050" font-size="8" font-family="DM Sans,sans-serif" font-weight="500">N↑</text>
+            <line x1="155" y1="327" x2="205" y2="327" stroke="#6A8050" stroke-width="1.5"/>
+            <text x="163" y="335" fill="#6A8050" font-size="7" font-family="DM Sans,sans-serif">≈ 100 km</text>
+          </svg></div>
+          <div class="map-legend" id="map-legend"></div>
+        </div>
+        <div class="add-panel">
+          <div class="add-panel-title">➕ Ajouter une étape</div>
+          <p class="coord-hint">Coordonnées sur <a href="https://www.latlong.net" target="_blank">latlong.net</a> ou Google Maps (clic droit)</p>
+          <div class="form-row">
+            <input class="fi" id="ap-name" placeholder="Lieu (ex: Mirissa)"/>
+            <input class="fi" id="ap-dates" placeholder="Dates" style="max-width:130px"/>
+          </div>
+          <div class="form-row">
+            <input class="fi" id="ap-lon" placeholder="Longitude" type="number" step="0.001"/>
+            <input class="fi" id="ap-lat" placeholder="Latitude" type="number" step="0.001"/>
+            <select class="fsel" id="ap-color">
+              <option value="#B84A18">🟠 Spice</option>
+              <option value="#186478">🔵 Océan</option>
+              <option value="#2A5C38">🟢 Forêt</option>
+              <option value="#7F3DB8">🟣 Violet</option>
+              <option value="#9A7010">🟡 Or</option>
+              <option value="#888780">⚫ Gris</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input class="fi" id="ap-transit" placeholder="Trajet depuis étape préc."/>
+            <input class="fi" id="ap-nights" placeholder="Nuits" style="max-width:90px"/>
+          </div>
+          <button class="add-btn" onclick="addStop()">Ajouter →</button>
+        </div>
+        <div class="route-card" id="route-list"></div>
+      </div>
+      <div class="section" id="section-itin">
+        <p class="ph">Itinéraire détaillé</p>
+        <p class="psub">▸ pour ouvrir · icône pour ajouter</p>
+        <div id="day-cards"></div>
+      </div>
+      <div class="section" id="section-sug">
+        <p class="ph">Suggestions</p>
+        <p class="psub">Bars locaux, plages cachées, belles vues</p>
+        <div class="sug-filters">
+          <button class="fbtn active" onclick="filterSug('all',this)">Tout</button>
+          <button class="fbtn" onclick="filterSug('bar',this)">🍸 Bars</button>
+          <button class="fbtn" onclick="filterSug('resto',this)">🍽️ Restos</button>
+          <button class="fbtn" onclick="filterSug('plage',this)">🏖️ Plages</button>
+          <button class="fbtn" onclick="filterSug('vue',this)">🌅 Vues</button>
+          <button class="fbtn" onclick="filterSug('off',this)">🙈 Hors sentiers</button>
+        </div>
+        <div id="sug-list"></div>
+      </div>
+      <div class="section" id="section-resa">
+        <p class="ph">Réservations</p>
+        <div id="resa-list"></div>
+      </div>
+      <div class="section" id="section-infos">
+        <div id="infos-content"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <div class="bni active" id="bn0" onclick="showTab('carte',document.querySelectorAll('.nav-tab')[0]);setbn(0)"><div class="bni-ico">🗺️</div>Carte</div>
+    <div class="bni" id="bn1" onclick="showTab('itin',document.querySelectorAll('.nav-tab')[1]);setbn(1)"><div class="bni-ico">📅</div>Itin.</div>
+    <div class="bni" id="bn2" onclick="showTab('sug',document.querySelectorAll('.nav-tab')[2]);setbn(2)"><div class="bni-ico">✨</div>Idées</div>
+    <div class="bni" id="bn3" onclick="showTab('resa',document.querySelectorAll('.nav-tab')[3]);setbn(3)"><div class="bni-ico">🔗</div>Résa</div>
+    <div class="bni" id="bn4" onclick="showTab('infos',document.querySelectorAll('.nav-tab')[4]);setbn(4)"><div class="bni-ico">ℹ️</div>Infos</div>
+  </div>
+</div>
+<div class="modal-ov" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Ajouter une activité</h3>
+    <span class="mlbl">Type</span>
+    <select id="m-type">
+      <option value="activite">🧭 Activité</option><option value="bar">🍸 Bar</option>
+      <option value="resto">🍽️ Restaurant</option><option value="plage">🏖️ Plage</option>
+      <option value="transport">✈️ Transport</option><option value="hotel">🏨 Hôtel</option>
+      <option value="nature">🌿 Nature</option><option value="train">🚂 Train</option>
+      <option value="stop">📍 Stop</option>
+    </select>
+    <span class="mlbl">Nom</span><input id="m-name" placeholder="Nom du lieu ou activité"/>
+    <span class="mlbl">Note (optionnel)</span><textarea id="m-note" placeholder="Horaires, conseils..."></textarea>
+    <span class="mlbl">Lien réservation (optionnel)</span><input id="m-link" placeholder="https://..." type="url"/>
+    <div class="mbtns"><button class="btn-c" onclick="closeModal('modal')">Annuler</button><button class="btn-s" onclick="saveModal()">Ajouter ✓</button></div>
+  </div>
+</div>
+<div class="modal-ov" id="modal-new-trip">
+  <div class="new-trip-modal">
+    <h3>Nouveau voyage</h3>
+    <span class="mlbl">Destination</span><input id="nt-name" placeholder="ex: Japon, Thaïlande..."/>
+    <span class="mlbl">Dates</span><input id="nt-dates" placeholder="ex: 10 jan – 25 jan 2026"/>
+    <span class="mlbl">Emoji drapeau</span><input id="nt-flag" placeholder="🇯🇵" style="max-width:80px"/>
+    <span class="mlbl">Vol aller</span><input id="nt-arr" placeholder="ex: Arrivée Tokyo · 14h30"/>
+    <span class="mlbl">Vol retour</span><input id="nt-dep" placeholder="ex: Départ Tokyo · 08h00"/>
+    <span class="mlbl">Couleur</span>
+    <div class="color-swatches">
+      <div class="cswatch selected" style="background:#B84A18" data-c="#B84A18" onclick="selectColor(this)"></div>
+      <div class="cswatch" style="background:#186478" data-c="#186478" onclick="selectColor(this)"></div>
+      <div class="cswatch" style="background:#2A5C38" data-c="#2A5C38" onclick="selectColor(this)"></div>
+      <div class="cswatch" style="background:#7F3DB8" data-c="#7F3DB8" onclick="selectColor(this)"></div>
+      <div class="cswatch" style="background:#9A7010" data-c="#9A7010" onclick="selectColor(this)"></div>
+      <div class="cswatch" style="background:#C4527A" data-c="#C4527A" onclick="selectColor(this)"></div>
+    </div>
+    <div class="mbtns" style="margin-top:.9rem">
+      <button class="btn-c" onclick="closeModal('modal-new-trip')">Annuler</button>
+      <button class="btn-s" onclick="createTrip()">Créer →</button>
+    </div>
+  </div>
+</div>
+<div class="modal-ov" id="modal-photo">
+  <div class="photo-modal">
+    <h3>📸 Importer depuis une photo</h3>
+    <p>Photographiez votre itinéraire manuscrit ou imprimé. L'IA le lit et crée les étapes automatiquement.</p>
+    <div class="photo-drop" onclick="document.getElementById('photo-input').click()">
+      <input type="file" id="photo-input" accept="image/*" onchange="handlePhotoSelect(this)">
+      <div class="photo-drop-ico">🖼️</div>
+      <div class="photo-drop-txt">Appuyer pour choisir une photo</div>
+      <div class="photo-drop-sub">JPG, PNG, HEIC · galerie ou appareil photo</div>
+    </div>
+    <img id="photo-preview" class="photo-preview" alt="aperçu"/>
+    <div class="ai-loading" id="ai-loading"><div class="spinner"></div>L'IA lit votre itinéraire…</div>
+    <div class="photo-result" id="photo-result"></div>
+    <div class="mbtns">
+      <button class="btn-c" onclick="closeModal('modal-photo')">Annuler</button>
+      <button class="btn-s" id="photo-create-btn" style="display:none" onclick="createTripFromPhoto()">Créer le voyage →</button>
+    </div>
+  </div>
+</div>
+<script>
+const LN0=79.55,LN1=82.0,LT0=5.75,LT1=9.95,SVW=220,SVH=340,SVPAD=15;
+function g2s(lon,lat){return{x:+(SVPAD+(lon-LN0)/(LN1-LN0)*(SVW-2*SVPAD)).toFixed(1),y:+(SVPAD+(LT1-lat)/(LT1-LT0)*(SVH-2*SVPAD)).toFixed(1)};}
+const TY={transport:{i:'✈️',bg:'#E8F1FB'},hotel:{i:'🏨',bg:'#E1F5EE'},activite:{i:'🧭',bg:'#EAF3DE'},bar:{i:'🍸',bg:'#EEEDFE'},resto:{i:'🍽️',bg:'#FFF8E8'},plage:{i:'🏖️',bg:'#E8F4F8'},nature:{i:'🌿',bg:'#EAF3DE'},train:{i:'🚂',bg:'#FBEAF0'},stop:{i:'📍',bg:'#F1EFE8'}};
+const DCOL={transport:'#378ADD',hotel:'#1D9E75',activite:'#D85A30',bar:'#7F77DD',resto:'#BA7517',plage:'#0F6E56',nature:'#639922',train:'#D4537E',stop:'#888780'};
+const TRIPS={"srilanka":{id:"srilanka",name:"Sri Lanka",flag:"🇱🇰",dates:"9 – 23 mai 2025",nights:14,accent:"#B84A18",arrival:"Arrivée Colombo · 9 mai · 05h30",departure:"Départ Colombo · 23 mai · tôt",stops:[{id:1,name:'Negombo',dates:'9 mai',nights:'1 nuit',color:'#B84A18',lon:79.838,lat:7.209,transit:'',opt:false,items:[{type:'transport',name:'Arrivée Colombo 05h30 · transfert Negombo',note:'~45 min',links:[]},{type:'hotel',name:'Hôtel Negombo · village de pêcheurs',note:'',links:['https://www.booking.com/Share-o3Rq3y','https://www.booking.com/Share-5NXzEL']},{type:'activite',name:'Tour en embarcation · lagon',note:'Mangrove, reptiles et singes',links:[]},{type:'activite',name:'Marché au poisson · rivière',note:'Tôt le matin',links:[]}]},{id:2,name:'Dambulla',dates:'10 mai matin',nights:'stop',color:'#2A5C38',lon:80.651,lat:7.864,transit:'3h15 depuis Negombo',opt:false,items:[{type:'activite',name:'Temple troglodyte de Dambulla',note:'Grottes bouddhistes · UNESCO',links:[]},{type:'activite',name:'Vue sur le rocher de Sigiriya',note:'',links:[]}]},{id:3,name:'Sigiriya',dates:'10/11 mai',nights:'2 nuits',color:'#2A5C38',lon:80.760,lat:7.957,transit:'30 min depuis Dambulla',opt:false,items:[{type:'hotel',name:'Hôtels Sigiriya · 4 options',note:'',links:['https://www.booking.com/Share-nqBtfmk','https://www.booking.com/Share-lFm5UMa','https://www.booking.com/Share-RYWM8G','https://www.booking.com/Share-sKuzH2g']},{type:'activite',name:'Rocher de Sigiriya · forteresse',note:'Partir avant 06h · 1200 marches',links:[]},{type:'activite',name:'Pidurangala Rock',note:'Vue sur Sigiriya · moins touristique',links:[]}]},{id:4,name:'Polonnaruwa',dates:'12 mai',nights:'1 nuit',color:'#9A7010',lon:81.002,lat:7.940,transit:'1h20 depuis Sigiriya',opt:false,items:[{type:'hotel',name:'Hôtel Polonnaruwa',note:'',links:[]},{type:'activite',name:'Cité ancienne · UNESCO',note:'Vélo recommandé',links:[]},{type:'activite',name:'Statues du Gal Vihara',note:'Bouddhas dans le roc',links:[]}]},{id:5,name:'Kandy',dates:'13 mai',nights:'1 nuit',color:'#186478',lon:80.636,lat:7.291,transit:'3h depuis Polonnaruwa',opt:false,items:[{type:'hotel',name:'Hôtel Kandy',note:'',links:[]},{type:'activite',name:'Temple de la Dent Sacrée',note:'Cérémonie du soir',links:[]},{type:'activite',name:'Lac de Kandy · promenade',note:'',links:[]}]},{id:6,name:'Nuwara Eliya',dates:'14 mai',nights:'1 nuit',color:'#186478',lon:80.785,lat:6.970,transit:'2h40 depuis Kandy',opt:false,items:[{type:'train',name:'Train panoramique Kandy → Nuwara Eliya',note:'Réserver à l\'avance !',links:['https://www.12go.asia/en/sri-lanka']},{type:'hotel',name:'Hôtel Nuwara Eliya',note:'Ambiance coloniale · 1800m',links:[]},{type:'activite',name:'Pedro Tea Estate',note:'Visite + dégustation',links:[]}]},{id:7,name:'Ambewela',dates:'15 mai',nights:'stop',color:'#186478',lon:80.840,lat:6.870,transit:'30 min depuis Nuwara Eliya',opt:false,items:[{type:'stop',name:'Ambewela · paysages montagne',note:'Ferme de vaches · brume · paysages écossais',links:[]}]},{id:8,name:'Ella',dates:'15 mai',nights:'1 nuit',color:'#7F3DB8',lon:81.046,lat:6.867,transit:'2h en train depuis Ambewela',opt:false,items:[{type:'train',name:'Train Ambewela → Ella',note:'Paysages sublimes · 2h',links:[]},{type:'hotel',name:'Hébergements Ella · 3 options',note:'',links:['https://www.booking.com/Share-VlpBlV5','https://www.booking.com/Share-uge8ud','https://www.booking.com/Share-1ru25AW']},{type:'activite',name:'Nine Arch Bridge',note:'',links:[]}]},{id:9,name:'Diyaluma Falls',dates:'16 mai matin',nights:'stop',color:'#186478',lon:80.976,lat:6.715,transit:'1h depuis Ella',opt:false,items:[{type:'nature',name:'Cascade Diyaluma · 220m',note:'Bassins naturels au sommet',links:[]},{type:'nature',name:'Baignade piscines naturelles',note:'',links:[]}]},{id:10,name:'Arugam Bay',dates:'16–19 mai',nights:'4 nuits',color:'#B84A18',lon:81.836,lat:6.840,transit:'3h depuis Diyaluma',opt:false,items:[{type:'hotel',name:'Hébergement Arugam Bay',note:'',links:[]},{type:'plage',name:'Main Point · surf',note:'Meilleur spot côte est',links:[]},{type:'plage',name:'Whisky Point',note:'Moins fréquenté',links:[]},{type:'activite',name:'Crocodile Rock · sunset',note:'',links:[]}]},{id:11,name:'Mirissa',dates:'20–22 mai',nights:'3 nuits',color:'#186478',lon:80.470,lat:5.947,transit:'5h depuis Arugam Bay',opt:false,items:[{type:'hotel',name:'Hébergement Mirissa',note:'',links:[]},{type:'plage',name:'Mirissa Beach',note:'Plage en croissant · surf tranquille',links:[]},{type:'activite',name:'Whale watching · baleines bleues',note:'Possible en mai',links:[]},{type:'bar',name:'Bar de plage · coucher de soleil',note:'',links:[]}]},{id:12,name:'Colombo · départ',dates:'23 mai',nights:'',color:'#2E2820',lon:79.861,lat:6.921,transit:'2h depuis Mirissa',opt:false,items:[{type:'transport',name:'Transfert → Aéroport Colombo',note:'Prévoir 2h · départ tôt',links:[]}]}],suggestions:[{loc:'Negombo',name:"Lagoon's Edge",desc:'Bar face au lagon · locaux seulement',types:['bar','off'],tags:['bar','off','local']},{loc:'Negombo',name:'Plage nord de Negombo',desc:'Quasi déserte · au-delà du village',types:['plage','off'],tags:['plage','off']},{loc:'Sigiriya',name:'Pidurangala Rock',desc:'Vue sur Sigiriya · 10× moins de monde',types:['vue','off'],tags:['vue','off']},{loc:'Kandy',name:"Helga's Folly",desc:'Bar hôtel excentrique · déco folle',types:['bar','vue'],tags:['bar','vue']},{loc:'Kandy',name:"Vue Arthur's Seat",desc:'Panorama sur la ville · peu connu',types:['vue','off'],tags:['vue','off']},{loc:'Nuwara Eliya',name:'Grand Hotel Bar',desc:'Whisky au coin du feu · 1920s',types:['bar'],tags:['bar','vue']},{loc:'Ella',name:'Ella Rock hike',desc:'Vue 360° · 3h · peu balisé',types:['vue','off'],tags:['vue','off']},{loc:'Ella',name:'Dusk Bar rooftop',desc:'Coucher de soleil sur les montagnes',types:['bar','vue'],tags:['bar','vue']},{loc:'Ella',name:'Ravana Pool',desc:'Baignade sous la cascade Rawana',types:['plage','off'],tags:['plage','off']},{loc:'Arugam Bay',name:'Stardust Bar',desc:'Feux de camp le soir · locaux',types:['bar','off'],tags:['bar','off']},{loc:'Arugam Bay',name:'Pottuvil Lagoon',desc:'Kayak au lever du soleil · crocodiles',types:['off','vue'],tags:['off','vue']},{loc:'Mirissa',name:'Secret Beach',desc:'15 min à pied · peu fréquentée',types:['plage','off'],tags:['plage','off']},{loc:'Mirissa',name:'Parrot Rock',desc:'Vue sur toute la plage',types:['vue'],tags:['vue']}],infos:{basics:[{ico:'🪪',lbl:'Visa',val:'ETA en ligne · 50 USD · 30j'},{ico:'💉',lbl:'Vaccins',val:'Hep A+B · Typhoïde'},{ico:'💰',lbl:'Monnaie',val:'Roupie LKR · 1€≈350'},{ico:'🌡️',lbl:'Météo mai',val:'28–32°C · sec au sud'}],apps:[{ico:'🗺️',txt:'<b>Maps.me</b> — cartes offline Sri Lanka'},{ico:'🚕',txt:'<b>PickMe</b> — Uber local · 2× moins cher'},{ico:'🚂',txt:'<b>12go.asia</b> — train panoramique'},{ico:'💱',txt:'<b>Wise</b> — meilleur taux retraits'},{ico:'📡',txt:'<b>SIM locale</b> — Dialog · à l\'aéroport'}],ops:[{ico:'🌄',txt:'<b>Sigiriya</b> — partir avant 06h'},{ico:'🐘',txt:'<b>Minneriya</b> — mai–oct pour les éléphants'},{ico:'🚂',txt:'<b>Train</b> — 2ème classe · portière ouverte'},{ico:'🏄',txt:'<b>Arugam Bay</b> — spot mondial mai–sept'},{ico:'🐢',txt:'<b>Rekawa</b> — tortues le soir'}]}}};
+let currentTripId=null,modalStopId=null,selectedColor='#B84A18',photoTripData=null,nid=500;
+function renderHome(){const g=document.getElementById('trip-grid');g.innerHTML=Object.values(TRIPS).map(t=>`<div class="trip-card" style="--c:${t.accent}" onclick="openTrip('${t.id}')"><button class="trip-del" onclick="event.stopPropagation();deleteTrip('${t.id}')">×</button><div class="trip-flag">${t.flag}</div><div class="trip-name">${t.name}</div><div class="trip-dates">${t.dates}</div><div class="trip-stops">${t.stops?.length||0} étapes · ${t.nights} nuits</div></div>`).join('')+`<div class="add-trip-card" onclick="openNewTripModal()"><div class="add-trip-icon">+</div><div class="add-trip-label">Ajouter</div></div>`;}
+function openTrip(id){currentTripId=id;const t=TRIPS[id];document.getElementById('hero-flag').textContent=t.flag;const p=t.name.split(' ');document.getElementById('hero-title').innerHTML=p.slice(0,-1).join(' ')+' <span>'+p[p.length-1]+'</span>';document.getElementById('hero-sub').textContent=t.dates+(t.nights?' · '+t.nights+' nuits':'');document.getElementById('hero-stats').innerHTML=`<div class="hstat"><strong>${t.stops?.length||0}</strong>étapes</div><div class="hstat"><strong>${t.nights}</strong>nuits</div>`;document.getElementById('hero-flights').innerHTML=`✈️ <span><b>Aller</b> · ${t.arrival||''}</span> | ✈️ <span><b>Retour</b> · ${t.departure||''}</span>`;document.getElementById('screen-home').classList.remove('active');document.getElementById('screen-app').classList.add('active');showTab('carte',document.querySelectorAll('.nav-tab')[0]);setbn(0);renderAll();}
+function goHome(){document.getElementById('screen-app').classList.remove('active');document.getElementById('screen-home').classList.add('active');renderHome();}
+function deleteTrip(id){if(confirm('Supprimer ce voyage ?')){delete TRIPS[id];renderHome();}}
+function openNewTripModal(){document.getElementById('nt-name').value='';document.getElementById('nt-dates').value='';document.getElementById('nt-flag').value='🌍';document.getElementById('nt-arr').value='';document.getElementById('nt-dep').value='';selectedColor='#B84A18';document.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('selected'));document.querySelector('.cswatch').classList.add('selected');document.getElementById('modal-new-trip').classList.add('open');setTimeout(()=>document.getElementById('nt-name').focus(),80);}
+function selectColor(el){document.querySelectorAll('.cswatch').forEach(s=>s.classList.remove('selected'));el.classList.add('selected');selectedColor=el.dataset.c;}
+function createTrip(){const name=document.getElementById('nt-name').value.trim();if(!name)return;const id='trip_'+Date.now();TRIPS[id]={id,name,flag:document.getElementById('nt-flag').value||'🌍',dates:document.getElementById('nt-dates').value,nights:0,accent:selectedColor,arrival:document.getElementById('nt-arr').value,departure:document.getElementById('nt-dep').value,stops:[],suggestions:[],infos:{basics:[],apps:[],tips:[]}};closeModal('modal-new-trip');renderHome();openTrip(id);}
+function openPhotoModal(){document.getElementById('photo-input').value='';document.getElementById('photo-preview').style.display='none';document.getElementById('photo-result').style.display='none';document.getElementById('ai-loading').style.display='none';document.getElementById('photo-create-btn').style.display='none';photoTripData=null;document.getElementById('modal-photo').classList.add('open');}
+function handlePhotoSelect(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=async(e)=>{const b64=e.target.result.split(',')[1];const mime=file.type||'image/jpeg';document.getElementById('photo-preview').src=e.target.result;document.getElementById('photo-preview').style.display='block';document.getElementById('ai-loading').style.display='block';document.getElementById('photo-result').style.display='none';document.getElementById('photo-create-btn').style.display='none';try{const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mime,data:b64}},{type:'text',text:'Lis cet itinéraire de voyage et réponds UNIQUEMENT avec un JSON valide (sans markdown) avec cette structure: {"destination":"nom pays","flag":"emoji drapeau","dates":"période","stops":[{"name":"lieu","dates":"date","nights":"X nuits","transit":"trajet depuis étape préc","lon":null,"lat":null,"color":"#B84A18","opt":false,"items":[]}]}'}]}]})}));const data=await resp.json();const text=data.content.map(c=>c.text||'').join('');try{photoTripData=JSON.parse(text.replace(/```json|```/g,'').trim());const res=document.getElementById('photo-result');res.textContent='✅ '+photoTripData.stops.length+' étapes détectées :\n\n'+photoTripData.stops.map((s,i)=>`${i+1}. ${s.name}${s.dates?' · '+s.dates:''}${s.transit?' ('+s.transit+')':''}`).join('\n');res.style.display='block';document.getElementById('photo-create-btn').style.display='block';}catch(e){document.getElementById('photo-result').textContent='Erreur de lecture. Essayez avec une photo plus nette.';document.getElementById('photo-result').style.display='block';}}catch(err){document.getElementById('photo-result').textContent='Erreur réseau.';document.getElementById('photo-result').style.display='block';}document.getElementById('ai-loading').style.display='none';};reader.readAsDataURL(file);}
+function createTripFromPhoto(){if(!photoTripData)return;const id='trip_'+Date.now();const stops=(photoTripData.stops||[]).map(s=>({id:nid++,name:s.name||'Étape',dates:s.dates||'',nights:s.nights||'',color:s.color||'#B84A18',lon:s.lon||null,lat:s.lat||null,transit:s.transit||'',opt:false,items:[]}));TRIPS[id]={id,name:photoTripData.destination||'Nouveau voyage',flag:photoTripData.flag||'🌍',dates:photoTripData.dates||'',nights:stops.length,accent:'#B84A18',arrival:'',departure:'',stops,suggestions:[],infos:{basics:[],apps:[],tips:[]}};closeModal('modal-photo');renderHome();openTrip(id);}
+function renderMap(){const t=TRIPS[currentTripId];if(!t)return;const valid=t.stops.filter(s=>s.lon&&s.lat&&!isNaN(s.lon)&&!isNaN(s.lat));document.getElementById('route-line').setAttribute('points',valid.map(s=>{const p=g2s(s.lon,s.lat);return p.x+','+p.y;}).join(' '));const g=document.getElementById('map-stops');g.innerHTML='';t.stops.forEach((s,i)=>{if(!s.lon||!s.lat||isNaN(s.lon)||isNaN(s.lat))return;const{x,y}=g2s(s.lon,s.lat);const r=s.opt?6.5:8.5;if(!s.opt){const ring=document.createElementNS('http://www.w3.org/2000/svg','circle');ring.setAttribute('cx',x);ring.setAttribute('cy',y);ring.setAttribute('r',r+3.5);ring.setAttribute('fill','none');ring.setAttribute('stroke',s.color);ring.setAttribute('stroke-width','1');ring.setAttribute('opacity','0.28');g.appendChild(ring);}const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',r);c.setAttribute('fill',s.color);c.setAttribute('opacity',s.opt?0.7:1);c.style.cursor='pointer';c.onclick=()=>{showTab('itin',document.querySelectorAll('.nav-tab')[1]);setbn(1);setTimeout(()=>scrollToDay(s.id),130);};g.appendChild(c);const txt=document.createElementNS('http://www.w3.org/2000/svg','text');txt.setAttribute('x',x);txt.setAttribute('y',y+3.5);txt.setAttribute('text-anchor','middle');txt.setAttribute('fill','white');txt.setAttribute('font-size',s.opt?'7':'8.5');txt.setAttribute('font-family','DM Sans,sans-serif');txt.setAttribute('font-weight','500');txt.textContent=i+1;g.appendChild(txt);if(!s.opt&&s.name.length<16){const short=s.name.split('·')[0].trim();const lx=x>130?x-r-3:x+r+3;const anch=x>130?'end':'start';const lb=document.createElementNS('http://www.w3.org/2000/svg','text');lb.setAttribute('x',lx);lb.setAttribute('y',y-2);lb.setAttribute('text-anchor',anch);lb.setAttribute('fill','#12100E');lb.setAttribute('font-size','7.5');lb.setAttribute('font-family','DM Sans,sans-serif');lb.setAttribute('font-weight','500');lb.textContent=short;g.appendChild(lb);const ls=document.createElementNS('http://www.w3.org/2000/svg','text');ls.setAttribute('x',lx);ls.setAttribute('y',y+7);ls.setAttribute('text-anchor',anch);ls.setAttribute('fill','#7A7060');ls.setAttribute('font-size','6.5');ls.setAttribute('font-family','DM Sans,sans-serif');ls.textContent=s.dates;g.appendChild(ls);}});document.getElementById('map-legend').innerHTML=t.stops.filter(s=>!s.opt).slice(0,7).map((s,i)=>`<div class="leg-item"><div class="leg-dot" style="background:${s.color}"></div>${t.stops.indexOf(s)+1}. ${s.name.split('·')[0].trim()}</div>`).join('');renderRouteList();}
+function renderRouteList(){const t=TRIPS[currentTripId];if(!t)return;document.getElementById('route-list').innerHTML=t.stops.map((s,i)=>{let h='';if(s.transit&&i>0)h+=`<div class="transit-strip"><span>🚗</span>${esc(s.transit)}</div>`;h+=`<div class="route-item" onclick="goDay(${s.id})"><div class="rnum" style="background:${s.color};opacity:${s.opt?0.75:1}">${i+1}</div><div class="rinfo"><div class="rname">${esc(s.name)}${s.opt?'<span class="opt-badge">opt.</span>':''}</div><div class="rdates">${esc(s.dates)}</div></div>${s.nights?`<div class="rnights">${esc(s.nights)}</div>`:''}<button class="rdel" onclick="event.stopPropagation();delStop(${s.id})">×</button></div>`;return h;}).join('');}
+function renderItinerary(){const t=TRIPS[currentTripId];if(!t)return;document.getElementById('day-cards').innerHTML=t.stops.map((s,i)=>`<div class="day-card" id="day-${s.id}"><div class="day-head" onclick="togDay('db-${s.id}',this)"><div class="day-dot" style="background:${s.color};opacity:${s.opt?0.8:1}">${i+1}</div><div class="day-info"><div class="day-name">${esc(s.name)}${s.opt?'<span class="opt-badge" style="margin-left:5px">opt.</span>':''}</div><div class="day-meta">${esc(s.dates)}${s.nights?' · '+esc(s.nights):''}</div></div><div class="day-toggle">▾</div></div><div class="day-body" id="db-${s.id}">${s.items.map(it=>`<div class="tl-item"><div class="tl-ico" style="background:${(TY[it.type]||TY.stop).bg}">${(TY[it.type]||TY.stop).i}</div><div class="tl-c"><div class="tl-name">${esc(it.name)}</div>${it.note?`<div class="tl-note">${esc(it.note)}</div>`:''} ${(it.links||[]).map((l,j)=>`<a class="tl-link" href="${esc(l)}" target="_blank">→ ${(it.links||[]).length>1?'Option '+(j+1):'Réservation'}</a>`).join('')}</div></div>`).join('')}</div><div class="day-add-row">${Object.entries(TY).map(([k,v])=>`<button class="tpill" onclick="openModal(${s.id},'${k}')"><span style="width:5px;height:5px;border-radius:50%;background:${DCOL[k]||'#888'};display:inline-block;margin-right:2px"></span>${v.i}</button>`).join('')}</div>${s.transit?`<div class="day-transit">🚗 ${esc(s.transit)}</div>`:''}</div>`).join('');}
+function togDay(bid,head){const b=document.getElementById(bid);const t=head.querySelector('.day-toggle');t.textContent=b.classList.toggle('hidden')?'▸':'▾';}
+function scrollToDay(id){const el=document.getElementById('day-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function goDay(id){showTab('itin',document.querySelectorAll('.nav-tab')[1]);setbn(1);setTimeout(()=>scrollToDay(id),130);}
+function addStop(){const t=TRIPS[currentTripId];if(!t)return;const name=document.getElementById('ap-name').value.trim();if(!name){alert('Entrez un nom');return;}const lon=parseFloat(document.getElementById('ap-lon').value);const lat=parseFloat(document.getElementById('ap-lat').value);t.stops.push({id:nid++,name,dates:document.getElementById('ap-dates').value.trim(),nights:document.getElementById('ap-nights').value.trim(),color:document.getElementById('ap-color').value,lon:isNaN(lon)?null:lon,lat:isNaN(lat)?null:lat,transit:document.getElementById('ap-transit').value.trim(),opt:false,items:[]});['ap-name','ap-dates','ap-lon','ap-lat','ap-transit','ap-nights'].forEach(id=>{document.getElementById(id).value='';});renderAll();}
+function delStop(id){const t=TRIPS[currentTripId];if(!t)return;if(confirm('Supprimer ?')){t.stops=t.stops.filter(s=>s.id!==id);renderAll();}}
+function openModal(sid,type){modalStopId=sid;document.getElementById('m-type').value=type;document.getElementById('m-name').value='';document.getElementById('m-note').value='';document.getElementById('m-link').value='';const t=TRIPS[currentTripId];document.getElementById('modal-title').textContent='Ajouter à '+(t?.stops.find(s=>s.id===sid)?.name||'');document.getElementById('modal').classList.add('open');setTimeout(()=>document.getElementById('m-name').focus(),80);}
+function saveModal(){const t=TRIPS[currentTripId];if(!t)return;const name=document.getElementById('m-name').value.trim();if(!name)return;const s=t.stops.find(s=>s.id===modalStopId);if(s){const link=document.getElementById('m-link').value.trim();s.items.push({type:document.getElementById('m-type').value,name,note:document.getElementById('m-note').value.trim(),links:link?[link]:[]});renderItinerary();renderResa();closeModal('modal');setTimeout(()=>scrollToDay(modalStopId),80);}}
+function renderResa(){const t=TRIPS[currentTripId];if(!t)return;const items=[];t.stops.forEach(s=>s.items.forEach(it=>{if(it.links&&it.links.length)items.push({s,it});}));const tcol={hotel:'#E1F5EE',train:'#FBEAF0',transport:'#E8F1FB',activite:'#EAF3DE',plage:'#E8F4F8'};document.getElementById('resa-list').innerHTML=items.length?items.map(({s,it})=>`<div class="resa-card"><div class="resa-top"><div class="resa-ico">${(TY[it.type]||TY.stop).i}</div><div class="resa-info"><div class="resa-name">${esc(it.name)}</div><div class="resa-loc">${esc(s.name)} · ${esc(s.dates)}</div></div><div class="resa-type" style="background:${tcol[it.type]||'#F1EFE8'};color:var(--ink2)">${it.type}</div></div><div class="resa-links">${it.links.map((l,j)=>`<a class="resa-btn" href="${esc(l)}" target="_blank">→ ${it.links.length>1?'Option '+(j+1):'Voir la réservation'}</a>`).join('')}</div></div>`).join(''):`<p style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">Ajoutez des liens via l'itinéraire</p>`;}
+const TICO={bar:'🍸',resto:'🍽️',plage:'🏖️',vue:'🌅',off:'🙈',activite:'🧭',nature:'🌿'};
+const TCLS={off:'off',vue:'vue',local:'local'};
+function renderSuggestions(filter){const t=TRIPS[currentTripId];if(!t)return;const sugs=t.suggestions||[];const filt=filter==='all'?sugs:sugs.filter(s=>s.types.includes(filter));const byL={};filt.forEach(s=>{if(!byL[s.loc])byL[s.loc]=[];byL[s.loc].push(s);});let h='';Object.entries(byL).forEach(([loc,items])=>{h+=`<div class="sug-loc">${esc(loc)}</div><div class="sug-grid">`;items.forEach(s=>{const ico=TICO[s.types[0]]||'📍';const tags=s.tags.map(t=>`<span class="sc-tag ${TCLS[t]||''}">${t}</span>`).join('');h+=`<div class="sc"><div class="sc-ico">${ico}</div><div class="sc-name">${esc(s.name)}</div><div class="sc-desc">${esc(s.desc)}</div><div class="sc-tags">${tags}</div></div>`;});h+=`</div>`;});if(!h)h='<p style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">Aucune suggestion</p>';document.getElementById('sug-list').innerHTML=h;}
+function filterSug(type,btn){document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderSuggestions(type);}
+function renderInfos(){const t=TRIPS[currentTripId];if(!t||!t.infos)return;const inf=t.infos;let h='';if(inf.basics&&inf.basics.length){h+=`<div class="info-h">🛂 Essentiels</div><div class="info-grid">`;inf.basics.forEach(b=>h+=`<div class="icard"><div class="ic-ico">${b.ico}</div><div class="ic-lbl">${b.lbl}</div><div class="ic-val">${b.val}</div></div>`);h+=`</div>`;}if(inf.apps&&inf.apps.length){h+=`<div class="info-h">📱 Apps utiles</div><div class="info-list">`;inf.apps.forEach(a=>h+=`<div class="irow"><span class="irow-ico">${a.ico}</span><span>${a.txt}</span></div>`);h+=`</div>`;}const tips=inf.tips||inf.ops||[];if(tips.length){h+=`<div class="info-h">💡 Conseils</div><div class="info-list">`;tips.forEach(a=>h+=`<div class="irow"><span class="irow-ico">${a.ico}</span><span>${a.txt}</span></div>`);h+=`</div>`;}if(!h)h='<p style="text-align:center;padding:2rem;color:var(--muted);font-size:.8rem">Aucune info</p>';document.getElementById('infos-content').innerHTML=h;}
+function showTab(id,tab){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.getElementById('section-'+id).classList.add('active');if(tab)tab.classList.add('active');document.querySelector('.sections').scrollTop=0;}
+function setbn(i){document.querySelectorAll('.bni').forEach((b,j)=>b.classList.toggle('active',j===i));}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-ov').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');}));
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function renderAll(){renderMap();renderItinerary();renderResa();renderSuggestions('all');renderInfos();}
+renderHome();
+</script>
+</body>
+</html>
